@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#91d5ff">
+  <title>网页小柯基 · 嗷呜 v1.9.0</title>
+  <link rel="icon" href="icons/48.png">
+  <style>
+    :root {color-scheme:light; --ink:#51301e; --orange:#ee7621; --paper:#fffaf0; --line:#ebdecb}
+    * {box-sizing:border-box}
+    html {scroll-behavior:smooth}
+    body {margin:0; background:var(--paper); color:var(--ink); font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+    a {color:inherit; text-decoration:none}
+    h1,h2,h3,p,ul {margin:0}
+    button {border:none; cursor:pointer; font:inherit; color:inherit}
+    svg {height:1.25em; width:1.25em; flex-shrink:0; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:2}
+    .lawn {height:100vh; height:100dvh; min-height:370px; position:relative; background:#90d4fd; isolation:isolate; overflow:hidden}
+    .lawn::before {content:""; position:absolute; inset:0; z-index:-1; background:url(garden.webp) no-repeat center bottom / max(105%,172vh) 100%}
+    header, nav, .brand, .pill, .wordmark, .head, .row {display:flex; align-items:center}
+    header {justify-content:space-between; padding:clamp(18px,4vh,40px) clamp(20px,4vw,80px)}
+    .brand {gap:10px; font-size:27px; font-weight:900; letter-spacing:.015em; -webkit-text-stroke:1px; filter:drop-shadow(0 1px 2px #ffffff70)}
+    .brand svg {color:var(--orange); width:40px; height:40px; transform:rotate(-15deg); fill:currentColor; stroke:white; stroke-width:2.6; paint-order:stroke}
+    nav {gap:12px}
+    .pill {justify-content:center; padding:0 21px; height:44px; gap:8px; border-radius:50px; font-size:15px; font-weight:650;
+      color:var(--ink); background:#fffef6f7; box-shadow:0 3px 0 #69411d1c,0 3px 15px #53442a0b; transition:transform .2s ease}
+    .pill:hover,.return:hover {transform:translateY(-2px)}
+    .pill:active {transform:translateY(1px)}
+    .dark {background:var(--ink); color:#fffcf6}
+    .intro {position:absolute; top:32%; left:50%; transform:translate(-50%,-50%); width:100%; text-align:center}
+    .wordmark {position:relative; width:max-content; margin:auto; justify-content:center; isolation:isolate;
+      font-size:clamp(38px,min(11.6vw,11vh),116px); font-weight:950; line-height:1.3;
+      letter-spacing:.035em; white-space:nowrap; transform:rotate(-2deg);
+      filter:drop-shadow(0 .045em 0 #f2d4a7) drop-shadow(0 .075em .08em #3c6c8833)}
+    .wordmark span {display:inline-block; position:relative; -webkit-text-stroke:.021em currentColor}
+    .wordmark span::before {position:absolute; inset:0; z-index:-1; content:attr(data-word); color:#fffdf3; -webkit-text-stroke:.195em #fffdf3}
+    .name {color:#ec7824}
+    .accent {position:absolute; stroke:#fffdf3; stroke-width:5; width:.7em; height:.7em; overflow:visible; left:-.97em; top:.1em; transform:rotate(-12deg)}
+    .accent.right {transform:scaleX(-1) rotate(-12deg); right:-.91em; left:auto; top:.02em}
+    .intro p {margin:clamp(15px,3.6vh,34px) auto 0; color:#334e5b; font-weight:650; letter-spacing:.04em; font-size:clamp(16px,1.45vw,23px); text-shadow:0 1px 2px #ffffff6b}
+    #replay {margin:18px auto 0; height:38px; padding:0 17px; font-size:14px; background:#fff9efee}
+    #replay svg {color:#cb641a}
+    html:has([data-aowu-pet][data-arriving]) :is(#replay,.point) {visibility:hidden}
+    @media (prefers-reduced-motion:reduce) {#replay {display:none}}
+    .point {position:absolute; bottom:clamp(56px,9vw,112px); right:clamp(117px,11.7vw,163px); color:white; display:flex; align-items:center;
+      gap:9px; pointer-events:none; transform:rotate(-6deg); filter:drop-shadow(0 1px 3px #3843059e)}
+    .point b {font-size:17px; font-weight:700; background:#4e421ca1; padding:4px 15px; border-radius:20px}
+    .point svg {width:63px; height:42px; margin-top:23px; stroke-width:3}
+    .point[hidden] {display:none}
+    #install {max-width:950px; margin:auto; padding:90px 34px 140px}
+    .head {justify-content:space-between; margin-bottom:32px; gap:12px}
+    h2 {font-size:clamp(26px,3.2vw,40px); line-height:1.35; letter-spacing:-.03em}
+    .return {display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:15px; color:#855337; white-space:nowrap}
+    article {border-top:1px solid var(--line); padding:28px 0}
+    h3 {font-size:21px; margin-bottom:8px}
+    article p,li p {color:#795d49}
+    code {font: .95em/1.6 ui-monospace,Monaco,monospace; overflow-wrap:anywhere}
+    .row {margin-top:18px; gap:18px; flex-wrap:wrap}
+    .snippet {padding:10px 15px; background:#f5ebd9; border-radius:12px; font-size:15px; display:flex; gap:10px; align-items:center; justify-content:space-between}
+    #copy {background:none; color:#754427; font-weight:650; font-size:14px; white-space:nowrap; padding:0 4px}
+    dialog {color:var(--ink); background:var(--paper); padding:28px 30px 32px; border:0; border-radius:28px; width:min(430px,92vw);
+      box-shadow:0 20px 80px #271f0c38}
+    dialog::backdrop {background:#24383843; backdrop-filter:blur(5px)}
+    dialog .head {margin-bottom:24px}
+    dialog h2 {font-size:26px}
+    dialog button {display:grid; place-items:center; padding:8px; border-radius:50%; background:#f4e9d7}
+    ul {display:grid; padding:0; list-style:none; gap:17px}
+    li {display:flex; gap:15px; align-items:start}
+    li svg {color:#c45918; margin-top:3px; width:23px; height:23px}
+    li strong {display:block; font-size:17px; margin-bottom:2px}
+    li p {font-size:15px}
+    @media (max-aspect-ratio:1/1) {
+      .lawn {background:linear-gradient(#72c2fe,#96d6ff 40%,#f7eacc)}
+      .lawn::before {background-size:auto 79%; background-position:12% bottom; mask-image:linear-gradient(transparent 21%,#000 43%)}
+      .intro {top:29%}
+      .point {bottom:55px; right:98px}
+      .point b {font-size:15px}
+      .point svg {width:44px}
+    }
+    @media(max-width:620px) {
+      header {padding:20px 16px}
+      nav {gap:8px}
+      .brand {font-size:22px; gap:6px}
+      .brand svg {width:29px; height:29px}
+      .pill {gap:5px; height:38px; padding:0 11px; font-size:14px}
+      .pill:not(#settings) svg {display:none}
+      .intro p {letter-spacing:0; padding:0 10px; margin-top:20px}
+      #install {padding:54px 22px 152px}
+      .head {margin-bottom:22px}
+      .row {gap:12px}
+      .snippet {width:100%; font-size:13px; padding:11px}
+      dialog {padding:24px}
+    }
+    @media (max-width:380px) {
+      .pill svg {display:none}
+      .pill {font-size:13px; padding:0 8px}
+      .brand {gap:5px}
+      .intro p {font-size:15px}
+    }
+    @media (max-height:540px) and (orientation:landscape) {
+      header {padding:12px 20px}
+      .intro {top:37%}
+      .intro p {margin-top:10px}
+      .point {display:none}
+      .pill {height:36px}
+    }
+    @media (prefers-reduced-motion:reduce) {html {scroll-behavior:auto} * {transition:none!important}}
+  </style>
+  <script src="dog.js?v=1.9.0" defer data-replay-button="replay"></script>
+</head>
+<body>
+  <main>
+    <section class="lawn" id="yard" aria-label="小宝的院子">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="6" cy="16" rx="4" ry="5.7" transform="rotate(-24 6 16)"/><ellipse cx="15" cy="8.5" rx="4.2" ry="6"/><ellipse cx="26" cy="8.5" rx="4.2" ry="6"/><ellipse cx="34" cy="17" rx="4" ry="5.7" transform="rotate(24 34 17)"/><path d="M9 26Q20 8 31 26C38 35 30 39 24 36Q20 34 16 36C7 39 3 33 9 26Z"/></svg>嗷呜
+        </div>
+        <nav aria-label="演示导航">
+          <button class="pill" id="settings" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>互动设置
+          </button>
+          <button class="pill" id="help" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.2a2.7 2.7 0 1 1 4 2.4Q12 12.4 12 14m0 3h.01"/></svg>怎么玩
+          </button>
+          <a class="pill dark" href="#install">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>安装使用
+          </a>
+        </nav>
+      </header>
+      <div class="intro">
+        <h1 class="wordmark">
+          <svg class="accent" viewBox="0 0 64 64" aria-hidden="true"><path d="M50 26 41 8M38 39 13 29M36 55 20 57"/></svg>
+          <span data-word="网页">网页</span><span class="name" data-word="小柯基">小柯基</span>
+          <svg class="accent right" viewBox="0 0 64 64" aria-hidden="true"><path d="M50 26 41 8M38 39 13 29M36 55 20 57"/></svg>
+        </h1>
+        <p>点点小宝，按住球拖出箭头，松手就飞！</p>
+        <button class="pill" id="replay">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/><path d="m11 9 5 3-5 3Z"/></svg>重播入场
+        </button>
+      </div>
+      <div class="point" aria-hidden="true"><b>玩球吧</b>
+        <svg viewBox="0 0 64 42"><path d="M2 5C38 1 36 30 17 25C1 20 29 2 60 37M59 26l2 12-13-2"/></svg>
+      </div>
+    </section>
+    <section id="install">
+      <div class="head">
+        <h2>带小宝去别的网页</h2>
+        <a class="return" href="#yard">回到草地</a>
+      </div>
+      <article>
+        <h3>装进 Chrome</h3>
+        <p>打开 <code>chrome://extensions</code>，开启「开发者模式」，点击「加载已解压的扩展程序」，选择这个演示页所在的文件夹。在普通网页上点工具栏里的小宝头像即可显示，再点一下收起。</p>
+      </article>
+      <article>
+        <h3>放进自己的网页</h3>
+        <p>把本目录里的 <code>dog.js</code> 复制到你的 HTML 文件旁边，再把这行代码放进页面。图片已经在脚本里了。</p>
+        <div class="row">
+          <div class="snippet"><code id="code">&lt;script src="dog.js"&gt;&lt;/script&gt;</code><button id="copy">复制</button></div>
+          <a class="pill dark" href="dog.js" download>保存 dog.js</a>
+        </div>
+      </article>
+    </section>
+  </main>
+  <dialog aria-labelledby="rules">
+    <div class="head"><h2 id="rules">和小宝一起玩</h2><button aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+    </button></div>
+    <ul>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M3 16Q14 15 15 3M9 21Q9 11 21 9"/></svg>
+        <div><strong>按住球，拖出箭头再松手</strong><p>点一下小宝拿出球。把指针移到球上，按住触控板或鼠标，球边会亮起橙色光圈。拖出箭头，松手就能弹射。拖得越快球速越快，停一下再松手也能飞。</p></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 13 5-6 2-2 6ZM4 4 2 2m7 2V1M4 9H1"/></svg>
+        <div><strong>抱起来，左右晃一晃</strong><p>向上拖起小宝，甩动时松手，它会顺势飞出去。停稳再松手，它就直直落下。贴地左右拖可以换位置。</p></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16M21 4v16M12 5 6 11l11 7m-5 1 5-1-1-5"/></svg>
+        <div><strong>在半空中接住它</strong><p>碰到窗口两侧或顶部，小宝会弹回来。落地才会眼冒金星，这时点一下就能安抚它。</p></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12Z"/></svg>
+        <div><strong>忙的时候，让它自己玩</strong><p>小宝会在附近拨球，玩完走回原位。它还会舔舔爪子、俯身摇尾巴，偶尔打个盹。</p></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 15 2 8.7C2 3 9 1 12 6C15 1 22 3 22 8.7C22 15 12 21 12 21Z"/></svg>
+        <div><strong>小宝撒娇时，摸摸它</strong><p>看到求摸气泡，点一下或按住揉揉它。右键点小宝或打开「互动设置」，可以试动作、选间隔。</p></div></li>
+    </ul>
+  </dialog>
+  <script>
+    if (location.protocol === 'file:') {
+      const source = document.querySelector('a[download]');
+      source.removeAttribute('download');
+      source.target = '_blank';
+      source.rel = 'noopener';
+      source.textContent = '查看 dog.js';
+    }
+    const dialog = document.querySelector('dialog');
+    const settings = document.getElementById('settings');
+    settings.onclick = () => {
+      cue.hidden = true;
+      document.getElementById('aowu-corgi-v1')?.shadowRoot?.querySelector('.gear')?.click();
+    };
+    document.getElementById('help').onclick = () => dialog.showModal();
+    dialog.querySelector('button').onclick = () => dialog.close();
+    dialog.onclick = e => {
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    };
+    const copy = document.getElementById('copy');
+    copy.onclick = async () => {
+      const code = document.getElementById('code');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copy.textContent = '已复制';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copy.textContent = '已选中';
+      }
+      setTimeout(() => copy.textContent = '复制', 1600);
+    };
+    const cue = document.querySelector('.point');
+    setTimeout(() => { cue.hidden = true; }, 11000);
+    function dismiss(e) {
+      if (e.composedPath().some(n => n.id === 'aowu-corgi-v1')) {
+        cue.hidden = true;
+        window.removeEventListener('pointerdown', dismiss, true);
+        window.removeEventListener('click', dismiss, true);
+      }
+    }
+    window.addEventListener('pointerdown', dismiss, true);
+    window.addEventListener('click', dismiss, true);
+  </script>
+</body>
+</html>
